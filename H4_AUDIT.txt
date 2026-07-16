@@ -1,0 +1,368 @@
+﻿========== RUNTIME ==========
+from core.runtime.registry import ServiceRegistry
+
+from core.config.config import Config
+from core.logging.logger import Logger
+from core.storage.storage import Storage
+from core.memory.manager import MemoryManager
+from core.ai.engine import AIEngine
+from core.kernel.kernel import Kernel
+from core.prompt.engine import PromptEngine
+from core.tools.manager import ToolManager
+from core.context.engine import ContextEngine
+
+
+class Runtime:
+
+    def __init__(self):
+
+        self.services = ServiceRegistry()
+
+        self.config = Config()
+
+        self.logger = Logger()
+
+        self.storage = Storage()
+
+        self.memory = MemoryManager()
+
+        self.ai = AIEngine(
+
+            self.config.get(
+
+                "ai"
+
+            )
+
+        )
+
+        self.kernel = Kernel()
+
+        self.prompt = PromptEngine(
+
+            self
+
+        )
+
+        self.tools = ToolManager()
+
+        self.context = ContextEngine(
+
+            self
+
+        )
+
+        self.services.register(
+            "config",
+            self.config
+        )
+
+        self.services.register(
+            "logger",
+            self.logger
+        )
+
+        self.services.register(
+            "storage",
+            self.storage
+        )
+
+        self.services.register(
+            "memory",
+            self.memory
+        )
+
+        self.services.register(
+            "ai",
+            self.ai
+        )
+
+        self.services.register(
+            "kernel",
+            self.kernel
+        )
+
+        self.services.register(
+            "prompt",
+            self.prompt
+        )
+
+        self.services.register(
+            "tools",
+            self.tools
+        )
+
+        self.services.register(
+            "context",
+            self.context
+        )
+
+    def get(self, service):
+
+        return self.services.get(service)
+========== CONTEXT BUILDER ==========
+from core.context.context import Context
+
+
+class ContextBuilder:
+
+    def __init__(self, runtime):
+
+        self.runtime = runtime
+
+    def build(
+
+        self,
+
+        agent,
+
+        user=None,
+
+        project=None,
+
+        task=None,
+
+        metadata=None
+
+    ):
+
+        memory = self.runtime.memory
+
+        return Context(
+
+            agent=agent,
+
+            user=user,
+
+            project=project,
+
+            task=task,
+
+            working_memory=list(
+
+                memory.working.all()
+
+            ),
+
+            session_memory=list(
+
+                memory.session.all()
+
+            ),
+
+            project_memory=list(
+
+                memory.project.all()
+
+            ),
+
+            knowledge_memory=list(
+
+                memory.knowledge.all()
+
+            ),
+
+            metadata=metadata or {}
+
+        )
+========== CONTEXT ENGINE ==========
+from core.context.builder import ContextBuilder
+
+
+class ContextEngine:
+
+    def __init__(self, runtime):
+
+        self.runtime = runtime
+
+        self.builder = ContextBuilder(runtime)
+
+    def build(self, **kwargs):
+
+        return self.builder.build(**kwargs)
+========== TIME ==========
+from datetime import datetime
+
+from core.tools.base import Tool
+from core.tools.result import ToolResult
+
+
+class TimeTool(Tool):
+
+    name = "time"
+
+    description = "Current local time."
+
+    def execute(self, **kwargs):
+
+        now = datetime.now()
+
+        return ToolResult(
+
+            success=True,
+
+            data={
+
+                "datetime": now.isoformat(
+
+                    sep=" ",
+
+                    timespec="seconds"
+
+                ),
+
+                "timestamp": now.timestamp()
+
+            }
+
+        )
+========== FILESYSTEM ==========
+from pathlib import Path
+
+from core.tools.base import Tool
+from core.tools.result import ToolResult
+
+
+class FilesystemTool(Tool):
+
+    name = "filesystem"
+
+    description = "Filesystem operations."
+
+    def execute(
+
+        self,
+
+        action="list",
+
+        path=".",
+
+        **kwargs
+
+    ):
+
+        try:
+
+            target = Path(path)
+
+            if action == "list":
+
+                return ToolResult(
+
+                    success=True,
+
+                    data=[
+
+                        {
+
+                            "name": p.name,
+
+                            "is_dir": p.is_dir()
+
+                        }
+
+                        for p in target.iterdir()
+
+                    ]
+
+                )
+
+            if action == "read":
+
+                return ToolResult(
+
+                    success=True,
+
+                    data=target.read_text(
+
+                        encoding="utf-8"
+
+                    )
+
+                )
+
+            return ToolResult(
+
+                success=False,
+
+                error=f"Unknown action: {action}"
+
+            )
+
+        except Exception as e:
+
+            return ToolResult(
+
+                success=False,
+
+                error=str(e)
+
+            )
+========== BROWSER ==========
+from core.tools.base import Tool
+from core.tools.result import ToolResult
+
+
+class BrowserTool(Tool):
+
+    name = "browser"
+
+    description = "Reserved browser automation tool."
+
+    def execute(
+
+        self,
+
+        **kwargs
+
+    ):
+
+        return ToolResult(
+
+            success=False,
+
+            error="Browser Tool is not implemented yet."
+
+        )
+========== PYTHON ==========
+import contextlib
+import io
+import traceback
+
+from core.tools.base import Tool
+from core.tools.result import ToolResult
+
+
+class PythonTool(Tool):
+
+    name = "python"
+
+    description = "Execute Python code."
+
+    def execute(
+        self,
+        code,
+        **kwargs
+    ):
+
+        stdout = io.StringIO()
+
+        try:
+
+            with contextlib.redirect_stdout(stdout):
+
+                exec(code, {}, {})
+
+            return ToolResult(
+                success=True,
+                data={
+                    "stdout": stdout.getvalue()
+                }
+            )
+
+        except Exception:
+
+            return ToolResult(
+                success=False,
+                error=traceback.format_exc()
+            )
