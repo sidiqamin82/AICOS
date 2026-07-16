@@ -1,5 +1,6 @@
-import subprocess
-import sys
+import contextlib
+import io
+import traceback
 
 from core.tools.base import Tool
 from core.tools.result import ToolResult
@@ -9,64 +10,32 @@ class PythonTool(Tool):
 
     name = "python"
 
-    description = "Execute local Python script."
+    description = "Execute Python code."
 
     def execute(
-
         self,
-
-        script,
-
-        args=None,
-
+        code,
         **kwargs
-
     ):
 
-        args = args or []
+        stdout = io.StringIO()
 
         try:
 
-            process = subprocess.run(
+            with contextlib.redirect_stdout(stdout):
 
-                [
-
-                    sys.executable,
-
-                    script,
-
-                    *args
-
-                ],
-
-                capture_output=True,
-
-                text=True
-
-            )
+                exec(code, {}, {})
 
             return ToolResult(
-
-                success=process.returncode == 0,
-
+                success=True,
                 data={
-
-                    "stdout": process.stdout,
-
-                    "stderr": process.stderr,
-
-                    "returncode": process.returncode
-
+                    "stdout": stdout.getvalue()
                 }
-
             )
 
-        except Exception as e:
+        except Exception:
 
             return ToolResult(
-
                 success=False,
-
-                error=str(e)
-
+                error=traceback.format_exc()
             )
