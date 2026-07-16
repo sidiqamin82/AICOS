@@ -10,7 +10,7 @@ class OllamaProvider(BaseProvider):
         self.host = config.get(
             "host",
             "http://localhost:11434"
-        )
+        ).rstrip("/")
 
         self.model = config.get(
             "model",
@@ -29,23 +29,27 @@ class OllamaProvider(BaseProvider):
 
     def chat(self, messages):
 
-        prompt = ""
+        payload = []
 
         for message in messages:
 
-            prompt += f"[{message.role.upper()}]\n"
-            prompt += message.content
-            prompt += "\n\n"
+            payload.append({
+
+                "role": message.role,
+
+                "content": message.content
+
+            })
 
         response = requests.post(
 
-            f"{self.host}/api/generate",
+            f"{self.host}/api/chat",
 
             json={
 
                 "model": self.model,
 
-                "prompt": prompt,
+                "messages": payload,
 
                 "stream": False,
 
@@ -65,10 +69,15 @@ class OllamaProvider(BaseProvider):
 
         data = response.json()
 
+        message = data.get(
+            "message",
+            {}
+        )
+
         return {
 
-            "answer": data.get(
-                "response",
+            "answer": message.get(
+                "content",
                 ""
             ),
 
@@ -80,11 +89,20 @@ class OllamaProvider(BaseProvider):
 
     def ask(self, prompt):
 
-        class _Message:
+        class Message:
 
             def __init__(self, content):
 
                 self.role = "user"
+
                 self.content = content
 
-        return self.chat([_Message(prompt)])
+        return self.chat(
+
+            [
+
+                Message(prompt)
+
+            ]
+
+        )

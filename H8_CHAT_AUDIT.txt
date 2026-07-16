@@ -1,0 +1,314 @@
+﻿===== OLLAMA =====
+import requests
+
+from core.ai.providers.base import BaseProvider
+
+
+class OllamaProvider(BaseProvider):
+
+    def __init__(self, config):
+
+        self.host = config.get(
+            "host",
+            "http://localhost:11434"
+        )
+
+        self.model = config.get(
+            "model",
+            "qwen2.5:7b"
+        )
+
+        self.temperature = config.get(
+            "temperature",
+            0.7
+        )
+
+        self.timeout = config.get(
+            "timeout",
+            300
+        )
+
+    def chat(self, messages):
+
+        prompt = ""
+
+        for message in messages:
+
+            prompt += f"[{message.role.upper()}]\n"
+            prompt += message.content
+            prompt += "\n\n"
+
+        response = requests.post(
+
+            f"{self.host}/api/generate",
+
+            json={
+
+                "model": self.model,
+
+                "prompt": prompt,
+
+                "stream": False,
+
+                "options": {
+
+                    "temperature": self.temperature
+
+                }
+
+            },
+
+            timeout=self.timeout
+
+        )
+
+        response.raise_for_status()
+
+        data = response.json()
+
+        return {
+
+            "answer": data.get(
+                "response",
+                ""
+            ),
+
+            "confidence": 100,
+
+            "tool_call": None
+
+        }
+
+    def ask(self, prompt):
+
+        class _Message:
+
+            def __init__(self, content):
+
+                self.role = "user"
+                self.content = content
+
+        return self.chat([_Message(prompt)])
+===== MESSAGE =====
+from dataclasses import dataclass
+
+
+@dataclass
+class Message:
+
+    role: str
+
+    content: str
+===== MESSAGE BUILDER =====
+from core.messages.message import Message
+
+
+class MessageBuilder:
+
+    def __init__(self):
+
+        self._messages = []
+
+    def system(self, text):
+
+        self._messages.append(
+
+            Message(
+
+                role="system",
+
+                content=text
+
+            )
+
+        )
+
+        return self
+
+    def user(self, text):
+
+        self._messages.append(
+
+            Message(
+
+                role="user",
+
+                content=text
+
+            )
+
+        )
+
+        return self
+
+    def assistant(self, text):
+
+        self._messages.append(
+
+            Message(
+
+                role="assistant",
+
+                content=text
+
+            )
+
+        )
+
+        return self
+
+    def tool(self, text):
+
+        self._messages.append(
+
+            Message(
+
+                role="tool",
+
+                content=text
+
+            )
+
+        )
+
+        return self
+
+    def memory(self, text):
+
+        self._messages.append(
+
+            Message(
+
+                role="memory",
+
+                content=text
+
+            )
+
+        )
+
+        return self
+
+    def extend(self, messages):
+
+        self._messages.extend(
+
+            messages
+
+        )
+
+        return self
+
+    def clear(self):
+
+        self._messages.clear()
+
+        return self
+
+    def build(self):
+
+        return list(
+
+            self._messages
+
+        )
+===== ENGINE =====
+from core.ai.factory import ProviderFactory
+from core.ai.dispatcher import AIDispatcher
+
+from core.parser.json_parser import JSONParser
+from core.parser.mapper import ObjectMapper
+from core.parser.schema import SchemaBuilder
+
+from core.messages.builder import MessageBuilder
+
+
+class AIEngine:
+
+    def __init__(self, config):
+
+        self.config = config
+
+        self.provider = ProviderFactory.create(
+            config.get(
+                "provider",
+                "mock"
+            ),
+            config
+        )
+
+        self.dispatcher = AIDispatcher()
+
+        self.parser = JSONParser()
+        self.mapper = ObjectMapper()
+        self.schema = SchemaBuilder()
+
+    def chat(
+        self,
+        messages,
+        schema=None
+    ):
+
+        if schema is not None:
+
+            builder = MessageBuilder()
+
+            builder.extend(messages)
+
+            builder.system(
+
+                "Balas HANYA dalam format JSON berikut:\n\n"
+
+                + self.schema.build(schema)
+
+            )
+
+            messages = builder.build()
+
+        result = self.provider.chat(
+            messages
+        )
+
+        if schema is None:
+
+            return self.dispatcher.dispatch(
+                result
+            )
+
+        data = self.parser.parse(
+            result["answer"]
+        )
+
+        return self.mapper.map(
+            data,
+            schema
+        )
+
+    def ask(
+        self,
+        prompt,
+        schema=None
+    ):
+
+        return self.chat(
+
+            MessageBuilder()
+
+            .user(prompt)
+
+            .build(),
+
+            schema
+
+        )
+
+    def set_provider(
+        self,
+        provider,
+        config=None
+    ):
+
+        self.provider = ProviderFactory.create(
+            provider,
+            config or self.config
+        )

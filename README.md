@@ -314,3 +314,4 @@ Sprint G : LOCK
 Sprint H : Ready
 
 .\.venv\Scripts\Activate.ps1
+ni tests\test_h8_chat.py -Force
