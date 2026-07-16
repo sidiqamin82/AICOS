@@ -1,0 +1,9 @@
+provider: ollama
+model: qwen2.5:7b
+host: http://localhost:11434
+temperature: 0.7
+timeout: 300
+resolution: 1920x1080
+download_path: temp
+output_path: output
+log_level: INFO
