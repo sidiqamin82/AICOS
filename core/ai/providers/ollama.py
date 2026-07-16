@@ -29,47 +29,23 @@ class OllamaProvider(BaseProvider):
 
     def chat(self, messages):
 
-        payload = []
+        prompt = ""
 
         for message in messages:
 
-            role = message.role
-
-            if role not in (
-
-                "system",
-
-                "user",
-
-                "assistant",
-
-                "tool"
-
-            ):
-
-                role = "system"
-
-            payload.append(
-
-                {
-
-                    "role": role,
-
-                    "content": message.content
-
-                }
-
-            )
+            prompt += f"[{message.role.upper()}]\n"
+            prompt += message.content
+            prompt += "\n\n"
 
         response = requests.post(
 
-            f"{self.host}/api/chat",
+            f"{self.host}/api/generate",
 
             json={
 
                 "model": self.model,
 
-                "messages": payload,
+                "prompt": prompt,
 
                 "stream": False,
 
@@ -91,8 +67,24 @@ class OllamaProvider(BaseProvider):
 
         return {
 
-            "answer": data["message"]["content"],
+            "answer": data.get(
+                "response",
+                ""
+            ),
 
-            "confidence": 100
+            "confidence": 100,
+
+            "tool_call": None
 
         }
+
+    def ask(self, prompt):
+
+        class _Message:
+
+            def __init__(self, content):
+
+                self.role = "user"
+                self.content = content
+
+        return self.chat([_Message(prompt)])

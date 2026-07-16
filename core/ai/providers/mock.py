@@ -3,56 +3,18 @@ from core.ai.providers.base import BaseProvider
 
 class MockProvider(BaseProvider):
 
-    def __init__(
-
-        self,
-
-        config=None
-
-    ):
-
-        self.config = config or {}
-
-    def chat(
-
-        self,
-
-        messages
-
-    ):
-
-        print()
-
-        print("========== MESSAGES ==========")
-
-        print()
-
-        for message in messages:
-
-            print(
-
-                f"[{message.role.upper()}]"
-
-            )
-
-            print(
-
-                message.content
-
-            )
-
-            print()
+    def chat(self, messages):
 
         return {
 
-            "answer": """
-{
-    "trend":"Storytelling",
-    "hook":"3 Detik Pertama",
-    "confidence":95
-}
-""",
+            "answer": "Mock response",
 
-            "confidence":100
+            "confidence": 100,
+
+            "tool_call": None
 
         }
+
+    def ask(self, prompt):
+
+        return self.chat([])

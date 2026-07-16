@@ -312,3 +312,5 @@ Sprint F : LOCK
 Sprint G : LOCK
 
 Sprint H : Ready
+
+.\.venv\Scripts\Activate.ps1

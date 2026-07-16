@@ -8,9 +8,11 @@ class AIResponse:
 
     answer: str
 
+    confidence: int = 100
+
     tool_call: ToolCall | None = None
 
-    confidence: int = 100
+    raw: dict | None = None
 
     def has_tool_call(self):
 

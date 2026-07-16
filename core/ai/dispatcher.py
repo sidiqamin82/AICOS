@@ -8,15 +8,15 @@ class AIDispatcher:
 
         tool = None
 
-        if "tool_call" in provider_result:
+        payload = provider_result.get("tool_call")
 
-            call = provider_result["tool_call"]
+        if isinstance(payload, dict):
 
             tool = ToolCall(
 
-                name=call.get("name"),
+                name=payload.get("name", ""),
 
-                arguments=call.get(
+                arguments=payload.get(
                     "arguments",
                     {}
                 )
@@ -30,11 +30,13 @@ class AIDispatcher:
                 ""
             ),
 
-            tool_call=tool,
-
             confidence=provider_result.get(
                 "confidence",
                 100
-            )
+            ),
+
+            tool_call=tool,
+
+            raw=provider_result
 
         )
