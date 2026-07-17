@@ -2,52 +2,16 @@ import json
 from pathlib import Path
 
 
-class Config:
+def load_config(path="config/app.json"):
 
-    def __init__(self):
+    with open(
 
-        self.file = Path("config/app.json")
+        Path(path),
 
-        self.data = {}
+        "r",
 
-        self.load()
+        encoding="utf-8"
 
-    def load(self):
+    ) as f:
 
-        with open(
-
-            self.file,
-
-            "r",
-
-            encoding="utf-8"
-
-        ) as f:
-
-            self.data = json.load(f)
-
-    def get(
-
-        self,
-
-        *keys,
-
-        default=None
-
-    ):
-
-        value = self.data
-
-        for key in keys:
-
-            if not isinstance(value, dict):
-
-                return default
-
-            value = value.get(key)
-
-            if value is None:
-
-                return default
-
-        return value
+        return json.load(f)

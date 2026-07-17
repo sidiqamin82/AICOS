@@ -1,26 +1,21 @@
 from core.ai.factory import ProviderFactory
 from core.ai.dispatcher import AIDispatcher
 
+from core.messages.builder import MessageBuilder
+from core.messages.message import Message
+
 from core.parser.json_parser import JSONParser
 from core.parser.mapper import ObjectMapper
 from core.parser.schema import SchemaBuilder
 
-from core.messages.builder import MessageBuilder
-
 
 class AIEngine:
-
-    def __init__(self, config):
-
+    def __init__(self, config, tools=None):
         self.config = config
+        self.tools = tools
 
-        self.provider = ProviderFactory.create(
-            config.get(
-                "provider",
-                "mock"
-            ),
-            config
-        )
+        provider_name = config["ai"]["provider"]
+        self.provider = ProviderFactory.create(provider_name, config)
 
         self.dispatcher = AIDispatcher()
 
@@ -28,72 +23,72 @@ class AIEngine:
         self.mapper = ObjectMapper()
         self.schema = SchemaBuilder()
 
-    def chat(
-        self,
-        messages,
-        schema=None
-    ):
+    def _tool_schema(self):
+        if self.tools is None:
+            return []
 
-        if schema is not None:
-
-            builder = MessageBuilder()
-
-            builder.extend(messages)
-
-            builder.system(
-
-                "Balas HANYA dalam format JSON berikut:\n\n"
-
-                + self.schema.build(schema)
-
+        payload = []
+        for name in self.tools.list():
+            tool = self.tools.get(name)
+            payload.append(
+                {
+                    "type": "function",
+                    "function": {
+                        "name": tool.name,
+                        "description": getattr(tool, "description", ""),
+                        "parameters": getattr(
+                            tool,
+                            "parameters",
+                            {
+                                "type": "object",
+                                "properties": {},
+                                "required": [],
+                            },
+                        ),
+                    },
+                }
             )
 
+        return payload
+
+    def _execute_tool(self, call):
+        if self.tools is None:
+            raise RuntimeError("ToolManager is not attached.")
+
+        return self.tools.execute(call.name, **call.arguments)
+
+    def chat(self, messages, schema=None):
+        if schema is not None:
+            builder = MessageBuilder()
+            builder.extend(messages)
+            builder.system("Balas HANYA JSON.\n\n" + self.schema.build(schema))
             messages = builder.build()
 
-        result = self.provider.chat(
-            messages
-        )
+        while True:
+            result = self.provider.chat(messages, tools=self._tool_schema())
+            response = self.dispatcher.dispatch(result)
 
-        if schema is None:
+            if not response.has_tool_call():
+                if schema is None:
+                    return response
 
-            return self.dispatcher.dispatch(
-                result
+                parsed = self.parser.parse(response.answer)
+                return self.mapper.map(parsed, schema)
+
+            tool_result = self._execute_tool(response.tool_call)
+
+            messages.append(
+                Message(role="assistant", content=response.answer)
+            )
+            messages.append(
+                Message(role="tool", content=str(tool_result.data))
             )
 
-        data = self.parser.parse(
-            result["answer"]
-        )
+    def ask(self, prompt, schema=None):
+        builder = MessageBuilder()
+        builder.user(prompt)
+        return self.chat(builder.build(), schema)
 
-        return self.mapper.map(
-            data,
-            schema
-        )
+    def set_provider(self, provider, config=None):
+        self.provider = ProviderFactory.create(provider, config or self.config)
 
-    def ask(
-        self,
-        prompt,
-        schema=None
-    ):
-
-        return self.chat(
-
-            MessageBuilder()
-
-            .user(prompt)
-
-            .build(),
-
-            schema
-
-        )
-
-    def set_provider(
-        self,
-        provider,
-        config=None
-    ):
-
-        self.provider = ProviderFactory.create(
-            provider,
-            config or self.config
-        )

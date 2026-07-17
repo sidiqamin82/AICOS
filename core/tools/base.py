@@ -1,15 +1,19 @@
-from abc import ABC, abstractmethod
-
-
-class Tool(ABC):
+class Tool:
 
     name = ""
 
     description = ""
 
-    @abstractmethod
+    parameters = {
+
+        "type": "object",
+
+        "properties": {},
+
+        "required": []
+
+    }
+
     def execute(self, **kwargs):
 
-        raise NotImplementedError(
-            "Tool must implement execute()."
-        )
+        raise NotImplementedError()

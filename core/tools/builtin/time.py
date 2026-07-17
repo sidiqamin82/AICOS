@@ -8,9 +8,25 @@ class TimeTool(Tool):
 
     name = "time"
 
-    description = "Current local time."
+    description = "Return current local datetime."
 
-    def execute(self, **kwargs):
+    parameters = {
+
+        "type": "object",
+
+        "properties": {},
+
+        "required": []
+
+    }
+
+    def execute(
+
+        self,
+
+        **kwargs
+
+    ):
 
         now = datetime.now()
 
@@ -20,11 +36,9 @@ class TimeTool(Tool):
 
             data={
 
-                "datetime": now.isoformat(
+                "datetime": now.strftime(
 
-                    sep=" ",
-
-                    timespec="seconds"
+                    "%Y-%m-%d %H:%M:%S"
 
                 ),
 

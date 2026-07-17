@@ -1,101 +1,70 @@
-from core.runtime.registry import ServiceRegistry
+from core.config.config import load_config
 
-from core.config.config import Config
-from core.logging.logger import Logger
-from core.storage.storage import Storage
-from core.memory.manager import MemoryManager
 from core.ai.engine import AIEngine
-from core.kernel.kernel import Kernel
-from core.prompt.engine import PromptEngine
-from core.tools.manager import ToolManager
+
+from core.memory.manager import MemoryManager
+
 from core.context.engine import ContextEngine
+
+from core.tools.manager import ToolManager
 
 
 class Runtime:
 
     def __init__(self):
 
-        self.services = ServiceRegistry()
-
-        self.config = Config()
-
-        self.logger = Logger()
-
-        self.storage = Storage()
+        self.config = load_config()
 
         self.memory = MemoryManager()
 
-        self.ai = AIEngine(
+        self.context = ContextEngine(
 
-            self.config.get(
-
-                "ai"
-
-            )
-
-        )
-
-        self.kernel = Kernel()
-
-        self.prompt = PromptEngine(
-
-            self
+            self.memory
 
         )
 
         self.tools = ToolManager()
 
-        self.context = ContextEngine(
+        self.ai = AIEngine(
 
-            self
+            self.config,
+
+            tools=self.tools
 
         )
 
-        self.services.register(
-            "config",
-            self.config
+    def ask(
+
+        self,
+
+        prompt,
+
+        schema=None
+
+    ):
+
+        return self.ai.ask(
+
+            prompt,
+
+            schema=schema
+
         )
 
-        self.services.register(
-            "logger",
-            self.logger
+    def tool(
+
+        self,
+
+        name,
+
+        **kwargs
+
+    ):
+
+        return self.tools.execute(
+
+            name,
+
+            **kwargs
+
         )
-
-        self.services.register(
-            "storage",
-            self.storage
-        )
-
-        self.services.register(
-            "memory",
-            self.memory
-        )
-
-        self.services.register(
-            "ai",
-            self.ai
-        )
-
-        self.services.register(
-            "kernel",
-            self.kernel
-        )
-
-        self.services.register(
-            "prompt",
-            self.prompt
-        )
-
-        self.services.register(
-            "tools",
-            self.tools
-        )
-
-        self.services.register(
-            "context",
-            self.context
-        )
-
-    def get(self, service):
-
-        return self.services.get(service)
