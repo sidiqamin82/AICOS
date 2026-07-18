@@ -29,7 +29,15 @@ class Runtime:
 
             self.config,
 
-            tools=self.tools
+            tools=self.tools,
+
+            memory=self.memory
+
+        )
+
+        self.memory.attach_ai(
+
+            self.ai
 
         )
 

@@ -10,9 +10,15 @@ from core.parser.schema import SchemaBuilder
 
 
 class AIEngine:
-    def __init__(self, config, tools=None):
+    def __init__(
+        self,
+        config,
+        tools=None,
+        memory=None
+    ):
         self.config = config
         self.tools = tools
+        self.memory = memory
 
         provider_name = config["ai"]["provider"]
         self.provider = ProviderFactory.create(provider_name, config)
@@ -85,10 +91,37 @@ class AIEngine:
             )
 
     def ask(self, prompt, schema=None):
-        builder = MessageBuilder()
-        builder.user(prompt)
-        return self.chat(builder.build(), schema)
+        if self.memory is not None:
+            self.memory.add(
+                "user",
+                prompt
+            )
+            messages = self.memory.history()
+
+        else:
+            builder = MessageBuilder()
+
+            builder.user(
+                prompt
+            )
+
+            messages = builder.build()
+
+        response = self.chat(
+            messages,
+            schema
+        )
+
+        if self.memory is not None:
+            self.memory.add(
+                "assistant",
+                response.answer
+            )
+
+        return response
 
     def set_provider(self, provider, config=None):
         self.provider = ProviderFactory.create(provider, config or self.config)
+
+
 

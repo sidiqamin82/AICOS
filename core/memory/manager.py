@@ -1,21 +1,166 @@
-from core.memory.working import WorkingMemory
-from core.memory.project import ProjectMemory
-from core.memory.knowledge import KnowledgeMemory
-from core.memory.session import SessionMemory
+from core.memory.conversation import ConversationMemory
+from core.memory.summary import SummaryMemory
 
 
 class MemoryManager:
 
-    def __init__(self):
+    def __init__(
 
-        self.working = WorkingMemory()
+        self,
 
-        self.project = ProjectMemory()
+        conversation_limit=20,
 
-        self.knowledge = KnowledgeMemory()
+        summary_trigger=20,
 
-        self.session = SessionMemory()
+        ai=None
 
-    def inject(self, builder):
+    ):
 
-        return builder
+        self.conversation = ConversationMemory(
+
+            max_messages=conversation_limit
+
+        )
+
+        self.summary = SummaryMemory()
+
+        self.summary_trigger = summary_trigger
+
+        self.ai = ai
+
+    def attach_ai(
+
+        self,
+
+        ai
+
+    ):
+
+        self.ai = ai
+
+    def add(
+
+        self,
+
+        role,
+
+        content
+
+    ):
+
+        self.conversation.add(
+
+            role,
+
+            content
+
+        )
+
+        if self.conversation.size() >= self.summary_trigger:
+
+            self._auto_summary()
+
+    def extend(
+
+        self,
+
+        messages
+
+    ):
+
+        self.conversation.extend(
+
+            messages
+
+        )
+
+        if self.conversation.size() >= self.summary_trigger:
+
+            self._auto_summary()
+
+    def _history_text(self):
+
+        return "\n".join(
+
+            f"{m.role}: {m.content}"
+
+            for m in self.conversation.history()
+
+        )
+
+    def _auto_summary(self):
+
+        history = self._history_text()
+
+        if self.ai is None:
+
+            self.summary.update(history)
+
+            return
+
+        prompt = f"""
+Ringkas percakapan berikut.
+
+Fokus pada:
+
+- fakta penting
+- nama
+- keputusan
+- konteks
+
+Percakapan:
+
+{history}
+"""
+
+        try:
+
+            response = self.ai.ask(prompt)
+
+            self.summary.update(
+
+                response.answer
+
+            )
+
+        except Exception:
+
+            self.summary.update(history)
+
+    def history(self):
+
+        return self.conversation.history()
+
+    def last(
+
+        self,
+
+        n=1
+
+    ):
+
+        return self.conversation.last(n)
+
+    def size(self):
+
+        return self.conversation.size()
+
+    def clear(self):
+
+        self.conversation.clear()
+
+        self.summary.clear()
+
+    def get_summary(self):
+
+        return self.summary.get()
+
+    def update_summary(
+
+        self,
+
+        text
+
+    ):
+
+        self.summary.update(text)
