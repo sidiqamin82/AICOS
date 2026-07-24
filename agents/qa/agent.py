@@ -1,22 +1,27 @@
-from agents.base_agent import BaseAgent
+from core.agent.base import BaseAgent
 
 
 class QAAgent(BaseAgent):
 
-    name = "QA"
+    @property
+    def name(self):
+        return "QA"
 
-    def __init__(self, runtime=None):
+    def run(self):
 
-        super().__init__(runtime, self.name)
+        msg = self.receive()
 
-    def execute(self, payload):
+        context = msg.content
 
-        print()
+        context["approved"] = True
 
-        print("===== QA =====")
+        self.send(
 
-        print(payload)
+            "Supervisor",
 
-        print()
+            context
 
-        self.finish()
+        )
+
+        return context
+

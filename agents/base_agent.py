@@ -1,24 +1,40 @@
-class BaseAgent:
+from core.agent.base import BaseAgent as CoreBaseAgent
+
+
+class BaseAgent(CoreBaseAgent):
 
     def __init__(
 
         self,
 
-        runtime,
+        runtime=None,
 
-        name
+        name=None,
+
+        broker=None
 
     ):
 
-        self.runtime = runtime
+        super().__init__(
 
-        self.name = name
+            runtime,
 
-    def execute(
+            broker=broker
+
+        )
+
+        self._name = name
+
+    @property
+    def name(self):
+
+        return self._name
+
+    def run(
 
         self,
 
-        payload
+        task
 
     ):
 

@@ -4,36 +4,34 @@ from agents.ceo.planner import CEOPlanner
 
 class CEOAgent(BaseAgent):
 
-    name = "CEO"
-
     def __init__(self, runtime):
 
-        super().__init__(runtime, self.name)
+        super().__init__(runtime, "CEO")
 
         self.planner = CEOPlanner()
 
-    def execute(self, campaign):
+    @property
+    def name(self):
 
-        print()
+        return "CEO"
 
-        print("===== CEO =====")
+    def run(self, task):
 
-        plan = self.planner.build_plan(campaign)
+        print("CEO -> Research")
 
-        print()
+        research = self.delegate(
+            "Research",
+            task
+        )
 
-        print("Campaign Score :", plan.campaign_score)
+        print("CEO -> QA")
 
-        print("Priority       :", plan.priority)
+        qa = self.delegate(
+            "QA",
+            task
+        )
 
-        print()
-
-        print("Required Agents")
-
-        for agent in plan.required_agents:
-
-            print("-", agent)
-
-        print()
-
-        self.finish()
+        return {
+            "research": research,
+            "qa": qa
+        }

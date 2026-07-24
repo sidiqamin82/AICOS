@@ -3,13 +3,18 @@ from agents.base_agent import BaseAgent
 
 class ThumbnailAgent(BaseAgent):
 
-    name = "Thumbnail"
-
     def __init__(self, runtime=None):
 
-        super().__init__(runtime, self.name)
+        super().__init__(runtime, "Thumbnail")
 
-    def execute(self, payload):
+    @property
+    def name(self):
+
+        return "Thumbnail"
+
+    def run(self, task):
+
+        payload = task
 
         print()
 

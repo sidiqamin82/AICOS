@@ -314,4 +314,4 @@ Sprint G : LOCK
 Sprint H : Ready
 
 .\.venv\Scripts\Activate.ps1
-ni test_h9_tool_calling.py -Force
+ni test_h10c_planner.py -Force

@@ -5,7 +5,7 @@ import inspect
 
 class AgentLoader:
 
-    def load(self, kernel, runtime=None):
+    def load(self, kernel, runtime=None, registry=None, broker=None):
 
         package = importlib.import_module("agents")
 
@@ -31,9 +31,15 @@ class AgentLoader:
                 except TypeError:
                     agent = cls()
 
+                if broker is not None:
+                    agent.broker = broker
+
                 kernel.register(
                     agent.name,
                     agent
                 )
+
+                if registry is not None:
+                    registry.register(agent)
 
                 print(f"[LOAD] {agent.name}")

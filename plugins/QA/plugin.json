@@ -1,0 +1,8 @@
+{
+    "name": "QA",
+    "version": "1.0.0",
+    "author": "Sidiq",
+    "entry": "agent.py",
+    "class": "QAAgent",
+    "type": "agent"
+}

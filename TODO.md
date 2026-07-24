@@ -1,45 +1,55 @@
-# TODO - H11C Integrasi Memory ke Runtime
+# AICOS Development Roadmap
 
-## Step 1
+## H20E — Autonomous Team Execution (Completed ✓)
 
-- Pahami struktur saat ini:
-  - Baca `core/runtime/runtime.py`
-  - Baca `core/ai/engine.py`
-  - Baca `core/memory/manager.py`
+- [x] `core/executor/__init__.py` - package init
+- [x] `core/executor/autonomous.py` - AutonomousExecutor class with `run(goal)` single entry point
+- [x] `tests/test_h20e_autonomous_team.py` - integration test
+- [x] Pipeline: decompose → assign → build DAG → execute (scheduler + parallel + reflection + retry)
 
-## Step 2 (Edit)
+## H20F — Goal Completion Loop (Completed ✓)
 
-- FULL REPLACEMENT `core/runtime/runtime.py`
-  - Pastikan import `MemoryManager`
-  - Tambahkan `self.memory = MemoryManager()` di `__init__`
-  - Injek ke `AIEngine` lewat `memory=self.memory`
+- [x] `core/executor/goal_loop.py` - GoalCompletionLoop class
+- [x] `tests/test_h20f_goal_loop.py` - unit + integration tests
+- [x] Loop: while goal not achieved → execute → check → correct → repeat
+- [x] \_goal_completed(): all-completed, approved-result, failed-detection heuristics
+- [x] \_next_goal(): generates corrective goals from failed tasks
 
-## Step 3 (Edit)
+## H22 — Dashboard & Visualization
 
-- FULL REPLACEMENT `core/ai/engine.py`
-  - Ubah constructor jadi `__init__(self, config, tools=None, memory=None)`
-  - Simpan `self.memory`
+### H22A — Workflow Graph ✓
 
-## Step 4 (Edit)
+- [x] `core/dashboard/workflow.py` - ASCII tree + Mermaid diagram
 
-- FULL REPLACEMENT method `ask()` pada `core/ai/engine.py`
-  - Jika `self.memory` tidak None:
-    - `self.memory.add('user', prompt)`
-    - `messages = self.memory.history()`
-    - panggil `self.chat(messages, schema)`
-    - setelah response: `self.memory.add('assistant', response.answer)`
-  - else: gunakan `MessageBuilder` seperti sebelumnya
-
-## Step 5 (Tests)
-
-- Buat `tests/test_h11c_memory_runtime.py`
-  - Buat runtime
-  - `runtime.ask()` 2x
-  - `response = runtime.ask('Siapa nama saya?')`
-  - print `response.answer`
-  - print `runtime.memory.size()`
-
-## Step 6 (Run)
-
-- Jalankan:
-  - `python tests\test_h11c_memory_runtime.py`
+```
+                 Supervisor (gives goal, gets result)
+                      │
+                      ▼
+            AI Goal Decomposer  (AIGoalDecomposer)
+                      │
+                      ▼
+             Agent Assigner     (AgentAssigner)
+                      │
+                      ▼
+               DAG Builder      (DAGBuilder)
+                      │
+                      ▼
+          AutonomousExecutor.run(goal)
+               │
+      ┌────────┴────────┐
+      ▼                 ▼
+ Research          Thumbnail
+      │                 │
+      ▼                 │
+ Creative             │
+      │                 │
+      └───────┬─────────┘
+              ▼
+             QA → Reflection → Retry
+              │
+          Approved?
+           │      │
+          Yes     No
+           │      │
+         Finish  New Goal (H20F loop)
+```

@@ -3,13 +3,18 @@ from agents.base_agent import BaseAgent
 
 class PublishAgent(BaseAgent):
 
-    name = "Publish"
-
     def __init__(self, runtime=None):
 
-        super().__init__(runtime, self.name)
+        super().__init__(runtime, "Publish")
 
-    def execute(self, payload):
+    @property
+    def name(self):
+
+        return "Publish"
+
+    def run(self, task):
+
+        payload = task
 
         print()
 

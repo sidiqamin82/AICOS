@@ -1,22 +1,37 @@
-from agents.base_agent import BaseAgent
+from core.agent.base import BaseAgent
 
 
 class CreativeAgent(BaseAgent):
 
-    name = "Creative"
+    @property
+    def name(self):
+        return "Creative"
 
-    def __init__(self, runtime):
+    def run(self):
 
-        super().__init__(runtime, self.name)
+        msg = self.receive()
 
-    def execute(self, payload):
+        context = msg.content
 
-        print()
+        research = context["artifacts"].get("research", {})
 
-        print("===== CREATIVE =====")
+        facts = research.get("facts", [])
 
-        print(payload)
+        context["artifacts"]["draft"] = {
 
-        print()
+            "title": context.get("goal", ""),
 
-        self.finish()
+            "body": "\n".join(facts)
+
+        }
+
+        self.send(
+
+            "Supervisor",
+
+            context
+
+        )
+
+        return context["artifacts"]["draft"]
+

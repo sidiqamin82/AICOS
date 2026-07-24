@@ -14,4 +14,4 @@ class Dispatcher:
 
             return
 
-        agent.execute(task)
+        agent.run(task)

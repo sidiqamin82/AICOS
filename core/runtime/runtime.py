@@ -8,12 +8,26 @@ from core.context.engine import ContextEngine
 
 from core.tools.manager import ToolManager
 
+from core.agent.registry import AgentRegistry
+
+from core.agent.orchestrator import Orchestrator
+
+from core.kernel.kernel import Kernel
+
+from core.loader import AgentLoader
+
+from core.planner.executor import PlannerExecutor
+
+from core.messaging.broker import MessageBroker
+
 
 class Runtime:
 
     def __init__(self):
 
         self.config = load_config()
+
+        self.kernel = Kernel()
 
         self.memory = MemoryManager()
 
@@ -38,6 +52,38 @@ class Runtime:
         self.memory.attach_ai(
 
             self.ai
+
+        )
+
+        self.broker = MessageBroker()
+
+        self.agents = AgentRegistry()
+
+        self.orchestrator = Orchestrator(
+
+            self.agents,
+
+            broker=self.broker
+
+        )
+
+        self.planner = PlannerExecutor(
+
+            self
+
+        )
+
+        loader = AgentLoader()
+
+        loader.load(
+
+            self.kernel,
+
+            runtime=self,
+
+            registry=self.agents,
+
+            broker=self.broker
 
         )
 

@@ -11,3 +11,23 @@ build/
 *.egg-info/
 .env
 .env.*
+
+# Reports
+report.html
+test_report.html
+
+# Runtime generated JSON
+*.json
+!config/*.json
+!plugins/*/plugin.json
+
+# Logs
+*.log
+*.tmp
+*.cache
+logs/
+temp/
+
+# OS
+Thumbs.db
+.DS_Store

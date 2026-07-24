@@ -90,38 +90,111 @@ class AIEngine:
                 Message(role="tool", content=str(tool_result.data))
             )
 
+    def _inject_memory(
+
+        self,
+
+        builder,
+
+        prompt
+
+    ):
+
+        if not hasattr(
+
+            self,
+
+            "memory"
+
+        ):
+
+            return
+
+        memories = self.memory.search(
+
+            prompt
+
+        )
+
+        if not memories:
+
+            return
+
+        context = []
+
+        for item in memories:
+
+            context.append(
+
+                f'{item["role"]}: {item["content"]}'
+
+            )
+
+        builder.system(
+
+            "Relevant Memory:\n\n"
+
+            +
+
+            "\n".join(
+
+                context
+
+            )
+
+        )
+
     def ask(self, prompt, schema=None):
+        builder = MessageBuilder()
+
+        self._inject_memory(
+
+            builder,
+
+            prompt
+
+        )
+
         if self.memory is not None:
+
             self.memory.add(
+
                 "user",
-                prompt
-            )
-            messages = self.memory.history()
 
-        else:
-            builder = MessageBuilder()
-
-            builder.user(
                 prompt
+
             )
 
-            messages = builder.build()
+        builder.user(
+            prompt
+        )
+
+        messages = builder.build()
 
         response = self.chat(
             messages,
             schema
         )
 
-        if self.memory is not None:
+        if (
+
+            self.memory is not None
+
+            and
+
+            schema is None
+
+        ):
+
             self.memory.add(
+
                 "assistant",
+
                 response.answer
+
             )
 
         return response
 
     def set_provider(self, provider, config=None):
         self.provider = ProviderFactory.create(provider, config or self.config)
-
-
-

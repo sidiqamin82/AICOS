@@ -164,3 +164,101 @@ Percakapan:
     ):
 
         self.summary.update(text)
+
+    def persistent_history(
+
+        self
+
+    ):
+
+        result = []
+
+        for msg in self.conversation.history():
+
+            result.append(
+
+                {
+
+                    "role": msg.role,
+
+                    "content": msg.content
+
+                }
+
+            )
+
+        return result
+
+    def search(
+
+        self,
+
+        query,
+
+        limit=5
+
+    ):
+
+        words = {
+
+            w.lower()
+
+            for w in query.split()
+
+        }
+
+        scored = []
+
+        for msg in self.conversation.history():
+
+            content = msg.content or ""
+
+            tokens = {
+
+                w.lower()
+
+                for w in content.split()
+
+            }
+
+            score = len(
+
+                words & tokens
+
+            )
+
+            if score:
+
+                scored.append(
+
+                    (
+
+                        score,
+
+                        {
+
+                            "role": msg.role,
+
+                            "content": msg.content
+
+                        }
+
+                    )
+
+                )
+
+        scored.sort(
+
+            key=lambda x: x[0],
+
+            reverse=True
+
+        )
+
+        return [
+
+            item
+
+            for _, item in scored[:limit]
+
+        ]

@@ -1,3 +1,10 @@
+"""
+AICOS — AI Content Operating System
+
+Public SDK:
+    from aicos import Agent, Tool, subscribe, PluginLoader, Runtime
+"""
+
 import sys
 import subprocess
 from pathlib import Path
@@ -5,6 +12,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 
+
+# ── Public SDK ──
+from core.plugin.sdk import Agent, Tool, subscribe
+from core.plugin.loader import PluginLoader
+from core.runtime.runtime import Runtime
+
+
+# ── CLI Commands ──
 
 def doctor():
     subprocess.run([sys.executable, str(ROOT / "tools" / "doctor.py")])

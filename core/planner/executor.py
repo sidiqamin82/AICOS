@@ -1,10 +1,21 @@
 from core.planner.planner import Planner
 from core.planner.parser import TaskParser
+from core.planner.scheduler import TaskScheduler
+from core.planner.parallel import ParallelExecutor
+
+from core.reflection.reflection import ReflectionEngine
+from core.reflection.retry import RetryPolicy
 
 
 class PlannerExecutor:
 
-    def __init__(self, runtime):
+    def __init__(
+
+        self,
+
+        runtime
+
+    ):
 
         self.runtime = runtime
 
@@ -12,46 +23,78 @@ class PlannerExecutor:
 
         self.planner = Planner()
 
-    def create_plan(self, prompt):
+        self.scheduler = TaskScheduler()
+
+        self.parallel = ParallelExecutor()
+
+        self.reflection = ReflectionEngine(
+
+            runtime.ai
+
+        )
+
+        self.retry = RetryPolicy()
+
+        self.max_iteration = 10
+
+    def create_plan(
+
+        self,
+
+        prompt
+
+    ):
 
         instruction = f"""
 Kamu adalah AI Planner.
 
-Ubah permintaan user menjadi JSON array.
+Balas HANYA JSON.
 
 Setiap item memiliki:
 
 - description
-- tool (opsional)
-- agent (opsional)
+- tool
+- agent
 - args
-
-Balas HANYA JSON.
 
 User:
 
 {prompt}
 """
 
-        response = self.runtime.ai.ask(instruction)
+        response = self.runtime.ai.ask(
 
-        tasks = self.parser.parse(response.answer)
+            instruction
+
+        )
+
+        tasks = self.parser.parse(
+
+            response.answer
+
+        )
 
         self.planner.clear()
 
         for task in tasks:
 
-            self.planner.add(task)
+            self.planner.add(
+
+                task
+
+            )
 
         return tasks
 
-    def execute(self):
+    def _execute_task(
+        self,
+        task,
+        original_prompt,
+        finished
+    ):
+        attempt = 0
 
-        results = []
-
-        while self.planner.has_task():
-
-            task = self.planner.next()
+        while True:
 
             task.start()
 
@@ -67,28 +110,148 @@ User:
 
                     )
 
-                    task.complete(result.data)
+                    output = result.data
 
                 elif task.agent:
 
-                    result = self.runtime.kernel.run(
+                    output = self.runtime.orchestrator.execute(
 
-                        task.agent,
-
-                        task.description
+                        task
 
                     )
 
-                    task.complete(result)
-
                 else:
 
-                    task.complete(None)
+                    output = None
+
+                task.complete(
+
+                    output
+
+                )
 
             except Exception as e:
 
-                task.fail(e)
+                output = str(e)
 
-            results.append(task)
+                task.fail(
 
-        return results
+                    e
+
+                )
+
+            review = self.reflection.review(
+
+                original_prompt,
+
+                task.description,
+
+                output
+
+            )
+
+            print(
+
+                f"[Reflection] "
+
+                f"score={review.score:.2f} "
+
+                f"retry={review.retry}"
+
+            )
+
+            if not self.retry.should_retry(
+
+                review,
+
+                attempt
+
+            ):
+
+                print(
+
+                    "[Reflection] "
+
+                    "Accepted."
+
+                )
+
+                task.review = review
+
+                break
+
+            attempt += 1
+
+            if review.corrected_prompt:
+
+                task.description = review.corrected_prompt
+
+            if review.corrected_args:
+
+                task.args.update(
+
+                    review.corrected_args
+
+                )
+
+            print(
+
+                "[Reflection] "
+
+                "Correcting task..."
+
+            )
+
+        finished.append(
+            task
+        )
+
+    def execute(
+
+        self,
+
+        tasks=None,
+
+        original_prompt=""
+
+    ):
+
+        if tasks is None:
+            tasks = list(self.planner.pending())
+
+        finished = []
+
+        while True:
+
+            ready = self.scheduler.next(
+                tasks
+            )
+
+            if not ready:
+
+                unfinished = [
+                    t.id
+                    for t in tasks
+                    if not t.finished
+                ]
+
+                if unfinished:
+                    raise RuntimeError(
+                        f"Deadlock detected: {unfinished}"
+                    )
+
+                break
+
+            self.parallel.run(
+
+                ready,
+
+                lambda task: self._execute_task(
+                    task,
+                    original_prompt,
+                    finished
+                )
+
+            )
+
+        return finished

@@ -1,25 +1,47 @@
-from dataclasses import dataclass, field
 from typing import Any
 
 
-@dataclass
 class Task:
 
-    id: int
+    def __init__(
 
-    description: str
+        self,
 
-    agent: str | None = None
+        id,
 
-    tool: str | None = None
+        description,
 
-    args: dict = field(default_factory=dict)
+        tool=None,
 
-    status: str = "pending"
+        agent=None,
 
-    result: Any = None
+        args=None,
 
-    error: str | None = None
+        depends=None
+
+    ):
+
+        self.id = id
+
+        self.description = description
+
+        self.tool = tool
+
+        self.agent = agent
+
+        self.args = args or {}
+
+        self.depends = depends or []
+
+        self.status = "pending"
+
+        self.result = None
+
+        self.error = None
+
+        self.retry = 0
+
+        self.max_retry = 3
 
     def start(self):
 
@@ -49,6 +71,22 @@ class Task:
 
         self.error = str(error)
 
+    def ready(
+
+        self,
+
+        completed
+
+    ):
+
+        return all(
+
+            dep in completed
+
+            for dep in self.depends
+
+        )
+
     @property
     def finished(self):
 
@@ -62,6 +100,20 @@ class Task:
 
     def to_dict(self):
 
+        review = getattr(
+
+            self,
+
+            "review",
+
+            None
+
+        )
+
+        if review is not None:
+
+            review = review.to_dict()
+
         return {
 
             "id": self.id,
@@ -74,10 +126,19 @@ class Task:
 
             "args": self.args,
 
+            "depends": self.depends,
+
             "status": self.status,
 
             "result": self.result,
 
-            "error": self.error
+            "error": self.error,
+
+            "retry": self.retry,
+
+            "max_retry": self.max_retry,
+
+            "review": review
 
         }
+

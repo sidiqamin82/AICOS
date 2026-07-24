@@ -1,0 +1,8 @@
+{
+    "name": "Logger",
+    "version": "1.0.0",
+    "author": "Sidiq",
+    "entry": "plugin.py",
+    "class": "LoggerPlugin",
+    "type": "event"
+}

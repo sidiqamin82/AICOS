@@ -1,0 +1,8 @@
+{
+    "name": "Creative",
+    "version": "1.0.0",
+    "author": "Sidiq",
+    "entry": "agent.py",
+    "class": "CreativeAgent",
+    "type": "agent"
+}

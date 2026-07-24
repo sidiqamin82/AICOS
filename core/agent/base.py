@@ -1,0 +1,69 @@
+from abc import ABC, abstractmethod
+
+
+class BaseAgent(ABC):
+
+    def __init__(
+
+        self,
+
+        runtime=None,
+
+        broker=None
+
+    ):
+
+        self.runtime = runtime
+        self.broker = broker
+
+    @property
+    @abstractmethod
+    def name(self):
+
+        pass
+
+    @property
+    def description(self):
+
+        return ""
+
+    @abstractmethod
+    def run(
+        self,
+        task
+    ):
+        pass
+
+    def delegate(
+        self,
+        agent,
+        task
+    ):
+        return self.runtime.orchestrator.delegate(
+            agent,
+            task
+        )
+
+    def send(
+        self,
+        receiver,
+        content
+    ):
+        if self.broker is None:
+            raise RuntimeError(
+                "Broker not attached."
+            )
+        self.broker.send(
+            self.name,
+            receiver,
+            content
+        )
+
+    def receive(self):
+        if self.broker is None:
+            raise RuntimeError(
+                "Broker not attached."
+            )
+        return self.broker.receive(
+            self.name
+        )

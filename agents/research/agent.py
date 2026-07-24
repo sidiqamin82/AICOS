@@ -1,22 +1,40 @@
-from agents.base_agent import BaseAgent
+from core.agent.base import BaseAgent
 
 
 class ResearchAgent(BaseAgent):
 
-    name = "Research"
+    @property
+    def name(self):
+        return "Research"
 
-    def __init__(self, runtime):
+    def run(self):
 
-        super().__init__(runtime, self.name)
+        msg = self.receive()
 
-    def execute(self, payload):
+        context = msg.content
 
-        print()
+        context["artifacts"]["research"] = {
 
-        print("===== RESEARCH =====")
+            "facts": [
 
-        print(payload)
+                "Planning",
 
-        print()
+                "Memory",
 
-        self.finish()
+                "Tools"
+
+            ]
+
+        }
+
+        self.send(
+
+            "Supervisor",
+
+            context
+
+        )
+
+        return "Research Done"
+
+

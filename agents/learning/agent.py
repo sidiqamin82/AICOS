@@ -3,13 +3,18 @@ from agents.base_agent import BaseAgent
 
 class LearningAgent(BaseAgent):
 
-    name = "Learning"
-
     def __init__(self, runtime=None):
 
-        super().__init__(runtime, self.name)
+        super().__init__(runtime, "Learning")
 
-    def execute(self, payload):
+    @property
+    def name(self):
+
+        return "Learning"
+
+    def run(self, task):
+
+        payload = task
 
         print()
 
