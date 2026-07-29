@@ -1,0 +1,2 @@
+# AICOS
+project apps ai
