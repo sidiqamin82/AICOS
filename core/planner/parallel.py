@@ -31,10 +31,12 @@ class ParallelExecutor:
 
     def run(self, tasks, fn):
 
+        print(f"[PARALLEL] run() started with {len(tasks)} tasks: ids={[t.id for t in tasks]}")
         futures = {}
 
         for task in tasks:
 
+            print(f"[PARALLEL] submitting future for task {task.id}")
             future = self.pool.submit(
                 fn,
                 task
@@ -55,7 +57,9 @@ class ParallelExecutor:
 
                 try:
 
+                    print(f"[PARALLEL] waiting for task {task.id} future.result()...")
                     future.result()
+                    print(f"[PARALLEL] task {task.id} future.result() completed OK")
 
                     self.events.emit(
                         "task_completed",
@@ -63,6 +67,8 @@ class ParallelExecutor:
                     )
 
                 except Exception as e:
+
+                    print(f"[PARALLEL] task {task.id} failed with: {str(e)[:80]}")
 
                     if task.retry < task.max_retry:
 
@@ -76,6 +82,7 @@ class ParallelExecutor:
 
                         time.sleep(1)
 
+                        print(f"[PARALLEL] resubmitting task {task.id} (retry {task.retry}/{task.max_retry})")
                         future = self.pool.submit(
                             fn,
                             task
@@ -96,4 +103,6 @@ class ParallelExecutor:
                     )
 
                 break
+
+        print(f"[PARALLEL] run() finished")
 

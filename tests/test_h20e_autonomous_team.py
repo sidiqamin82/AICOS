@@ -182,7 +182,7 @@ def test_full_pipeline_with_output():
     print(f"[run()] Goal: 'Buat artikel AI tentang machine learning.'")
     print(f"[run()] Result: {len(result)} tasks returned")
     for t in result:
-        print(f"  Task {t.id}: {t.description} → {t.status}")
+        print(f"  Task {t.id}: {t.description} -> {t.status}")
         if hasattr(t, 'result') and t.result:
             print(f"    result: {str(t.result)[:80]}")
 
@@ -214,7 +214,7 @@ if __name__ == "__main__":
     print("H20E — Autonomous Team Execution")
     print("=" * 60)
 
-    print("\n>>> Test 1: Pipeline Stages 1-3 (decompose → assign → DAG)")
+    print("\n>>> Test 1: Pipeline Stages 1-3 (decompose -> assign -> DAG)")
     test_pipeline_stages_1_to_3()
 
     print("\n>>> Test 2: Executor Conversion & Stage 4")

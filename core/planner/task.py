@@ -43,6 +43,8 @@ class Task:
 
         self.max_retry = 3
 
+        self.reviewed = False
+
     def start(self):
 
         self.status = "running"
@@ -141,4 +143,3 @@ class Task:
             "review": review
 
         }
-

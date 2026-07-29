@@ -58,9 +58,9 @@ class GoalCompletionLoop:
 
         while self.loop_count < self.max_loops:
             self.loop_count += 1
-            print(f"\n{'─' * 50}")
+            print(f"\n{'-' * 50}")
             print(f"[H20F] Loop #{self.loop_count}")
-            print(f"{'─' * 50}")
+            print(f"{'-' * 50}")
 
             # Execute the autonomous team pipeline
             result = self.executor.run(goal)
@@ -77,7 +77,7 @@ class GoalCompletionLoop:
             if self._goal_completed(result):
                 loop_entry["approved"] = True
                 loop_results.append(loop_entry)
-                print(f"\n[✓ H20F] Goal achieved in loop #{self.loop_count}!")
+                print(f"\n[OK H20F] Goal achieved in loop #{self.loop_count}!")
                 return {
                     "goal": original_goal,
                     "loops": loop_results,

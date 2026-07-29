@@ -24,7 +24,7 @@ class OllamaProvider(BaseProvider):
 
         self.timeout = config.get(
             "timeout",
-            300
+            60
         )
 
     def _serialize_messages(self, messages):

@@ -31,7 +31,7 @@ def test_timeline_render_with_tracer():
     print(output)
     assert "Research" in output
     assert "Creative" in output
-    assert "█" in output
+    assert "#" in output
     print("[H22B] Render with tracer: OK")
 
 

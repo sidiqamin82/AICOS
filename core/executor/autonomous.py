@@ -53,7 +53,7 @@ class AutonomousExecutor:
         # Stage 1: Decompose goal into subtasks via AI
         print("\n[Stage 1] Decomposing goal...")
         subtasks = self.decomposer.decompose(goal)
-        print(f"  → {len(subtasks)} subtasks generated")
+        print(f"  -> {len(subtasks)} subtasks generated")
         for st in subtasks:
             print(f"    [{st.id}] {st.description}")
 
@@ -61,7 +61,7 @@ class AutonomousExecutor:
         print("\n[Stage 2] Assigning agents...")
         subtasks = self.assigner.assign(subtasks)
         for st in subtasks:
-            print(f"    [{st.id}] → agent={st.agent}")
+            print(f"    [{st.id}] -> agent={st.agent}")
 
         # Stage 3: Build DAG (dependency graph)
         print("\n[Stage 3] Building DAG...")
@@ -73,18 +73,20 @@ class AutonomousExecutor:
         print("\n[Stage 4] Executing tasks with scheduler...")
         tasks = [self._convert(st) for st in subtasks]
 
+        print(f"[Stage 4] Calling executor.execute() with {len(tasks)} tasks: ids={[t.id for t in tasks]}, agents={[(t.id, t.agent) for t in tasks]}")
         finished = self.executor.execute(
             tasks=tasks,
             original_prompt=goal
         )
+        print(f"[Stage 4] executor.execute() returned {len(finished)} tasks")
 
         # Summary
         print("\n" + "=" * 50)
         print("[H20E] Execution Summary")
         print("=" * 50)
         for ft in finished:
-            status = "✓" if ft.status == "completed" else "✗"
-            print(f"  {status} [{ft.id}] {ft.description} → {ft.status}")
+            status = "[OK]" if ft.status == "completed" else "[FAIL]"
+            print(f"  {status} [{ft.id}] {ft.description} -> {ft.status}")
             if ft.result:
                 preview = str(ft.result)[:80]
                 print(f"       result: {preview}...")

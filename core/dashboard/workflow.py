@@ -58,12 +58,12 @@ class WorkflowGraph:
             if is_root:
                 lines.append(f"  {label}")
             else:
-                connector = "└── " if is_last else "├── "
+                connector = "\\-- " if is_last else "+-- "
                 lines.append(f"{prefix}{connector}{label}")
 
             for i, child in enumerate(children):
                 child_is_last = (i == len(children) - 1)
-                child_prefix = prefix + ("    " if is_last or is_root else "│   ")
+                child_prefix = prefix + ("    " if is_last or is_root else "|   ")
                 walk(child, child_prefix, child_is_last)
 
         for i, root in enumerate(roots):

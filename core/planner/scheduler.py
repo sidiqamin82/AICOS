@@ -12,6 +12,9 @@ class TaskScheduler:
 
         }
 
+        print(f"[SCHEDULER] next() called, task statuses: {[(t.id, t.status) for t in tasks]}")
+        print(f"[SCHEDULER] completed ids: {completed}")
+
         ready = []
 
         for task in tasks:
@@ -23,5 +26,6 @@ class TaskScheduler:
 
                 ready.append(task)
 
+        print(f"[SCHEDULER] ready tasks: {[t.id for t in ready]}")
         return ready
 

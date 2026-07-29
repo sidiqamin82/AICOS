@@ -149,7 +149,7 @@ class PluginLoader:
 
         if hasattr(self.runtime, 'tools') and self.runtime.tools is not None:
             self.runtime.tools.register(instance)
-            print(f"  → Tool '{instance.name}' registered")
+            print(f"  -> Tool '{instance.name}' registered")
 
     def _register_event_plugin(self, manifest: PluginManifest, instance):
         """Register an event plugin — subscribes to EventBus."""
@@ -172,4 +172,4 @@ class PluginLoader:
             if hasattr(method, '_subscribed_events'):
                 for event_name in method._subscribed_events:
                     bus.subscribe(event_name, method)
-                    print(f"  → Subscribed '{event_name}' → {manifest.name}.{method_name}")
+                    print(f"  -> Subscribed '{event_name}' -> {manifest.name}.{method_name}")

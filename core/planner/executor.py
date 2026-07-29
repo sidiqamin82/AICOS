@@ -87,15 +87,23 @@ User:
         return tasks
 
     def _execute_task(
+
         self,
+
         task,
+
         original_prompt,
+
         finished
+
     ):
-        attempt = 0
 
-        while True:
+        print("[EXECUTOR] _execute_task started for task {0}: {1}".format(task.id, task.description[:60]))
+        max_retry_iterations = 5
 
+        for attempt in range(max_retry_iterations + 1):
+
+            print("[EXECUTOR] task {0} retry attempt {1}/{2}".format(task.id, attempt, max_retry_iterations))
             task.start()
 
             try:
@@ -114,11 +122,13 @@ User:
 
                 elif task.agent:
 
+                    print("[EXECUTOR] task {0} calling orchestrator for agent={1}".format(task.id, task.agent))
                     output = self.runtime.orchestrator.execute(
 
                         task
 
                     )
+                    print("[EXECUTOR] task {0} orchestrator returned, output={1}".format(task.id, str(output)[:80]))
 
                 else:
 
@@ -140,71 +150,102 @@ User:
 
                 )
 
-            review = self.reflection.review(
+            # Bug #4: Reflection recursion guard — only reflect once
+            if task.reviewed:
+                print("[EXECUTOR] task {0} already reviewed, skipping reflection".format(task.id))
+                break
+            task.reviewed = True
 
-                original_prompt,
+            # Wrap reflection in try/except so errors don't cascade to ParallelExecutor
+            try:
 
-                task.description,
+                print("[EXECUTOR] task {0} calling reflection.review()".format(task.id))
+                review = self.reflection.review(
 
-                output
+                    original_prompt,
 
-            )
+                    task.description,
 
-            print(
+                    output
 
-                f"[Reflection] "
+                )
+                print("[EXECUTOR] task {0} reflection returned: score={1:.2f} retry={2}".format(task.id, review.score, review.retry))
 
-                f"score={review.score:.2f} "
+            except Exception as ref_err:
 
-                f"retry={review.retry}"
+                print("[EXECUTOR] task {0} reflection ERROR: {1}. Forcing accept.".format(task.id, ref_err))
+                break
 
-            )
-
-            if not self.retry.should_retry(
-
-                review,
-
-                attempt
-
-            ):
+            if review is not None:
 
                 print(
 
                     "[Reflection] "
 
-                    "Accepted."
+                    "score={0:.2f} "
+
+                    "retry={1}".format(review.score, review.retry)
 
                 )
 
-                task.review = review
+                # Max retry guard
+                if attempt >= max_retry_iterations:
 
+                    print("[EXECUTOR] task {0} MAX RETRY ({1}) REACHED, forcing accept".format(task.id, max_retry_iterations))
+                    task.review = review
+                    break
+
+                if not self.retry.should_retry(
+
+                    review,
+                    attempt
+
+                ):
+
+                    print(
+
+                        "[Reflection] "
+
+                        "Accepted."
+
+                    )
+
+                    task.review = review
+
+                    break
+
+                if review.corrected_prompt:
+
+                    task.description = review.corrected_prompt
+
+                if review.corrected_args:
+
+                    task.args.update(
+
+                        review.corrected_args
+
+                    )
+
+                print(
+
+                    "[Reflection] "
+
+                    "Correcting task..."
+
+                )
+
+            else:
+
+                # Reflection failed — accept task as-is
+                print("[Reflection] Accepting task (reflection error).")
                 break
 
-            attempt += 1
-
-            if review.corrected_prompt:
-
-                task.description = review.corrected_prompt
-
-            if review.corrected_args:
-
-                task.args.update(
-
-                    review.corrected_args
-
-                )
-
-            print(
-
-                "[Reflection] "
-
-                "Correcting task..."
-
-            )
-
         finished.append(
+
             task
+
         )
+        print("[EXECUTOR] _execute_task done for task {0}".format(task.id))
 
     def execute(
 
@@ -216,12 +257,17 @@ User:
 
     ):
 
+        # Backward compatibility: if tasks is a string, treat it as a prompt
+        if isinstance(tasks, str):
+            original_prompt = tasks
+            tasks = self.create_plan(original_prompt)
+
         if tasks is None:
             tasks = list(self.planner.pending())
 
         finished = []
 
-        while True:
+        while len(finished) < len(tasks):
 
             ready = self.scheduler.next(
                 tasks

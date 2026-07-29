@@ -65,9 +65,9 @@ class ExecutionTimeline:
             retry = trace.get("retry", 0)
             bar_len = max(1, int((dur / max_dur) * bar_width)) if max_dur > 0 else 1
 
-            bar = "█" * bar_len
+            bar = "#" * bar_len
             retry_str = f" (retry={retry})" if retry else ""
-            status_icon = "✓" if status == "completed" else "✗" if status == "failed" else "○"
+            status_icon = "[OK]" if status == "completed" else "[FAIL]" if status == "failed" else "[-]"
 
             lines.append(f"  {status_icon} {label:<12s} {bar} {dur:.2f}s{retry_str}")
 

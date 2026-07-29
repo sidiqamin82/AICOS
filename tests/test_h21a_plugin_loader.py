@@ -49,19 +49,19 @@ def test_manifest_loading():
     assert manifest.type == "agent"
     assert manifest.entry == "agent.py"
     assert manifest.class_name == "ResearchAgent"
-    print(f"  ✓ Manifest: {manifest.name} ({manifest.type})")
+    print(f"  [OK] Manifest: {manifest.name} ({manifest.type})")
 
     manifest_path = Path("plugins/weather/plugin.json")
     manifest = ManifestLoader.load(manifest_path)
     assert manifest.name == "Weather"
     assert manifest.type == "tool"
-    print(f"  ✓ Manifest: {manifest.name} ({manifest.type})")
+    print(f"  [OK] Manifest: {manifest.name} ({manifest.type})")
 
     manifest_path = Path("plugins/logger/plugin.json")
     manifest = ManifestLoader.load(manifest_path)
     assert manifest.name == "Logger"
     assert manifest.type == "event"
-    print(f"  ✓ Manifest: {manifest.name} ({manifest.type})")
+    print(f"  [OK] Manifest: {manifest.name} ({manifest.type})")
 
     print("[H21A] Manifest loading: OK")
 
@@ -185,14 +185,14 @@ def test_sdk_import():
         assert PluginLoader is not None, "PluginLoader should be importable"
         assert Runtime is not None, "Runtime should be importable"
 
-        print(f"  ✓ Agent={Agent.__name__}")
-        print(f"  ✓ Tool={Tool.__name__}")
-        print(f"  ✓ PluginLoader imported")
-        print(f"  ✓ Runtime imported")
+        print(f"  [OK] Agent={Agent.__name__}")
+        print(f"  [OK] Tool={Tool.__name__}")
+        print(f"  [OK] PluginLoader imported")
+        print(f"  [OK] Runtime imported")
         print("[H21D] SDK import: OK")
 
     except ImportError as e:
-        print(f"  ✗ Import error: {e}")
+        print(f"  [FAIL] Import error: {e}")
         raise
 
 

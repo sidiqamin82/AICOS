@@ -6,7 +6,7 @@
 
     "ai": {
 
-        "provider": "ollama",
+        "provider": "mock",
 
         "host": "http://localhost:11434",
 

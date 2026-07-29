@@ -33,7 +33,9 @@ class SupervisorAgent(BaseAgent):
     def name(self):
         return "Supervisor"
 
-    def run(self, goal):
+    def run(self, task):
+
+        goal = task if isinstance(task, str) else getattr(task, "description", str(task))
 
         context = {
 
@@ -79,7 +81,7 @@ class SupervisorAgent(BaseAgent):
 
             if agent:
 
-                agent.run()
+                agent.run(context)
 
             result = self.receive()
 

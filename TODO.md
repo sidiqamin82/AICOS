@@ -1,55 +1,25 @@
-# AICOS Development Roadmap
+# Fix Plan — Bugs #1, #2, #3, #4
 
-## H20E — Autonomous Team Execution (Completed ✓)
+## Bug #1 — Infinite Tool Loop (DONE)
 
-- [x] `core/executor/__init__.py` - package init
-- [x] `core/executor/autonomous.py` - AutonomousExecutor class with `run(goal)` single entry point
-- [x] `tests/test_h20e_autonomous_team.py` - integration test
-- [x] Pipeline: decompose → assign → build DAG → execute (scheduler + parallel + reflection + retry)
+- [x] `core/ai/engine.py`: Replaced `while True` with `for _ in range(MAX_TOOL_ROUND=8)`, added `raise RuntimeError` after loop
 
-## H20F — Goal Completion Loop (Completed ✓)
+## Bug #2 — Timeout (DONE)
 
-- [x] `core/executor/goal_loop.py` - GoalCompletionLoop class
-- [x] `tests/test_h20f_goal_loop.py` - unit + integration tests
-- [x] Loop: while goal not achieved → execute → check → correct → repeat
-- [x] \_goal_completed(): all-completed, approved-result, failed-detection heuristics
-- [x] \_next_goal(): generates corrective goals from failed tasks
+- [x] `core/ai/providers/ollama.py`: Changed timeout default from 300 → 60
 
-## H22 — Dashboard & Visualization
+## Bug #3 — Bounded retry loops (DONE)
 
-### H22A — Workflow Graph ✓
+- [x] `core/planner/executor.py` `_execute_task()`: Replaced `while True:` with `for attempt in range(max_retry_iterations + 1):`
+- [x] `core/planner/executor.py` `execute()`: Replaced `while True:` with `while len(finished) < len(tasks):`
 
-- [x] `core/dashboard/workflow.py` - ASCII tree + Mermaid diagram
+## Bug #4 — Reflection recursion guard (DONE)
 
-```
-                 Supervisor (gives goal, gets result)
-                      │
-                      ▼
-            AI Goal Decomposer  (AIGoalDecomposer)
-                      │
-                      ▼
-             Agent Assigner     (AgentAssigner)
-                      │
-                      ▼
-               DAG Builder      (DAGBuilder)
-                      │
-                      ▼
-          AutonomousExecutor.run(goal)
-               │
-      ┌────────┴────────┐
-      ▼                 ▼
- Research          Thumbnail
-      │                 │
-      ▼                 │
- Creative             │
-      │                 │
-      └───────┬─────────┘
-              ▼
-             QA → Reflection → Retry
-              │
-          Approved?
-           │      │
-          Yes     No
-           │      │
-         Finish  New Goal (H20F loop)
-```
+- [x] `core/planner/task.py`: Added `self.reviewed = False` field
+- [x] `core/planner/executor.py` `_execute_task()`: Added `if task.reviewed: break` guard before reflection, sets `task.reviewed = True`
+
+## Test
+
+- [ ] Run `python -m tests.test_h10e_executor`
+- [ ] Run `python -m tests.test_h10f_pipeline`
+- [ ] Run `python -m tests.test_h11c_memory_runtime`

@@ -10,6 +10,8 @@ from core.parser.schema import SchemaBuilder
 
 
 class AIEngine:
+    MAX_TOOL_ROUND = 8
+
     def __init__(
         self,
         config,
@@ -70,7 +72,7 @@ class AIEngine:
             builder.system("Balas HANYA JSON.\n\n" + self.schema.build(schema))
             messages = builder.build()
 
-        while True:
+        for _ in range(self.MAX_TOOL_ROUND):
             result = self.provider.chat(messages, tools=self._tool_schema())
             response = self.dispatcher.dispatch(result)
 
@@ -89,6 +91,10 @@ class AIEngine:
             messages.append(
                 Message(role="tool", content=str(tool_result.data))
             )
+
+        raise RuntimeError(
+            "Maximum tool-call iterations exceeded."
+        )
 
     def _inject_memory(
 
