@@ -20,6 +20,8 @@ from core.planner.executor import PlannerExecutor
 
 from core.messaging.broker import MessageBroker
 
+from core.collaboration.workspace import SharedWorkspace
+
 
 class Runtime:
 
@@ -66,6 +68,8 @@ class Runtime:
             broker=self.broker
 
         )
+
+        self.workspace = SharedWorkspace()
 
         self.planner = PlannerExecutor(
 

@@ -15,6 +15,7 @@ class BaseAgent(ABC):
 
         self.runtime = runtime
         self.broker = broker
+        self.workspace = runtime.workspace if runtime else None
 
     @property
     @abstractmethod
