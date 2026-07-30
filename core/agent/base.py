@@ -16,6 +16,17 @@ class BaseAgent(ABC):
         self.runtime = runtime
         self.broker = broker
         self.workspace = runtime.workspace if runtime else None
+        self.request = (
+            runtime.request
+            if runtime is not None
+            else None
+        )
+
+        self.swarm = (
+            runtime.swarm
+            if runtime is not None
+            else None
+        )
 
     @property
     @abstractmethod

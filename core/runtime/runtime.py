@@ -22,6 +22,13 @@ from core.messaging.broker import MessageBroker
 
 from core.collaboration.workspace import SharedWorkspace
 
+from core.collaboration.broadcast import BroadcastBus
+
+from core.collaboration.request import RequestBus
+
+from core.collaboration.consensus import Consensus
+
+from core.collaboration.swarm import SwarmExecutor
 
 class Runtime:
 
@@ -40,6 +47,14 @@ class Runtime:
         )
 
         self.tools = ToolManager()
+
+        self.broadcast = BroadcastBus()
+            
+        self.request = RequestBus()
+
+        self.consensus = Consensus()
+
+        self.swarm = SwarmExecutor()
 
         self.ai = AIEngine(
 
