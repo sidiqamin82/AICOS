@@ -1,62 +1,137 @@
-from collections import defaultdict
-
-from core.events.event import Event
+from collections import defaultdict, deque
 
 
 class EventBus:
 
     def __init__(self):
 
-        self.listeners = defaultdict(list)
+        self._subscribers = defaultdict(list)
+
+        self._queue = deque()
 
     def subscribe(
 
         self,
 
-        name,
+        event_type,
 
-        callback
+        handler,
 
     ):
 
-        self.listeners[name].append(
+        self._subscribers[event_type].append(
 
-            callback
+            handler
 
         )
 
-    def emit(
+    def unsubscribe(
 
         self,
 
-        event_name,
+        event_type,
 
-        **payload
+        handler,
 
     ):
 
-        event = Event(
+        handlers = self._subscribers.get(
 
-            name=event_name,
+            event_type,
 
-            payload=payload
+            []
 
         )
 
-        for callback in self.listeners[event_name]:
+        if handler in handlers:
 
-            callback(
+            handlers.remove(handler)
 
-                event
+    def publish(
+
+        self,
+
+        event,
+
+    ):
+
+        self._queue.append(
+
+            event
+
+        )
+
+    def dispatch(self):
+
+        results = []
+
+        while self._queue:
+
+            event = self._queue.popleft()
+
+            handlers = self._subscribers.get(
+
+                event.type,
+
+                []
 
             )
 
-        # Wildcard "*" listeners get all events
-        for callback in self.listeners.get("*", []):
+            for handler in handlers:
 
-            callback(
+                results.append(
 
-                event
+                    handler(event)
+
+                )
+
+        return results
+
+    def pending(self):
+
+        return len(
+
+            self._queue
+
+        )
+
+    def subscribers(
+
+        self,
+
+        event_type,
+
+    ):
+
+        return list(
+
+            self._subscribers.get(
+
+                event_type,
+
+                []
 
             )
 
+        )
+
+    # Backward-compatible: publish + immediately dispatch (old emit() behavior)
+    def emit(self, event_name, **payload):
+
+        from core.events import Event
+
+        self.publish(
+
+            Event(
+
+                type=event_name,
+
+                payload=payload,
+
+                source=self.__class__.__name__,
+
+            )
+
+        )
+
+        return self.dispatch()

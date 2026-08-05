@@ -1,6 +1,6 @@
 import bootstrap
 
-from core.events.bus import EventBus
+from core.events import Event, EventBus
 
 
 bus = EventBus()
@@ -10,7 +10,7 @@ def listener(event):
 
     print(
 
-        event.name,
+        event.type,
 
         event.payload
 
@@ -25,13 +25,21 @@ bus.subscribe(
 
 )
 
-bus.emit(
+bus.publish(
 
-    "hello",
+    Event(
 
-    name="Sidiq",
+        type="hello",
 
-    score=100
+        payload={
+
+            "name": "Sidiq",
+
+            "score": 100,
+
+        },
+
+    )
 
 )
 
@@ -40,4 +48,3 @@ print(
     "Event Bus OK"
 
 )
-

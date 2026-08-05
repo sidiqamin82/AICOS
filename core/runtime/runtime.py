@@ -41,6 +41,8 @@ from core.tools import GitTool
 from core.tools.builtin.time import TimeTool
 from core.tools.builtin.python import PythonTool
 
+from core.events import EventBus
+
 
 class Runtime:
 
@@ -65,6 +67,8 @@ class Runtime:
         self.consensus = Consensus()
 
         self.swarm = SwarmExecutor()
+
+        self.events = EventBus()
 
         self.tools = ToolManager()
 
