@@ -1,11 +1,6 @@
 from core.tools.registry import ToolRegistry
 from core.tools.executor import ToolExecutor
 
-from core.tools.builtin.time import TimeTool
-from core.tools.builtin.filesystem import FilesystemTool
-from core.tools.builtin.python import PythonTool
-from core.tools.builtin.browser import BrowserTool
-
 
 class ToolManager:
 
@@ -19,33 +14,69 @@ class ToolManager:
 
         )
 
-        self._register_builtin()
+    def register(
 
-    def _register_builtin(self):
+        self,
 
-        self.register(TimeTool())
+        name,
 
-        self.register(FilesystemTool())
+        description,
 
-        self.register(PythonTool())
+        category,
 
-        self.register(BrowserTool())
+        handler,
 
-    def register(self, tool):
+    ):
 
-        self.registry.register(tool)
+        self.registry.register(
 
-    def unregister(self, name):
+            name=name,
 
-        self.registry.unregister(name)
+            description=description,
 
-    def get(self, name):
+            category=category,
 
-        return self.registry.get(name)
+            handler=handler,
+
+        )
+
+    def unregister(
+
+        self,
+
+        name,
+
+    ):
+
+        self.registry._tools.pop(
+
+            name,
+
+            None,
+
+        )
+
+    def get(
+
+        self,
+
+        name,
+
+    ):
+
+        return self.registry.get(
+
+            name,
+
+        )
 
     def list(self):
 
-        return self.registry.list()
+        return self.registry.all()
+
+    def all(self):
+
+        return self.registry.all()
 
     def execute(
 
@@ -53,7 +84,7 @@ class ToolManager:
 
         name,
 
-        **kwargs
+        **kwargs,
 
     ):
 
@@ -61,6 +92,6 @@ class ToolManager:
 
             name,
 
-            **kwargs
+            **kwargs,
 
         )

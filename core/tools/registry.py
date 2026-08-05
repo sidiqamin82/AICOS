@@ -1,39 +1,78 @@
+from dataclasses import dataclass
+
+
+@dataclass
+class ToolInfo:
+
+    name: str
+
+    description: str
+
+    category: str
+
+    handler: callable
+
+
 class ToolRegistry:
 
     def __init__(self):
 
         self._tools = {}
 
-    def register(self, tool):
+    def register(
 
-        self._tools[
+        self,
 
-            tool.name.lower()
+        name,
 
-        ] = tool
+        description,
 
-    def unregister(self, name):
+        category,
 
-        self._tools.pop(
+        handler,
 
-            name.lower(),
+    ):
 
-            None
+        self._tools[name] = ToolInfo(
+
+            name=name,
+
+            description=description,
+
+            category=category,
+
+            handler=handler,
 
         )
 
-    def get(self, name):
+    def get(
 
-        return self._tools.get(
+        self,
 
-            name.lower()
+        name,
+
+    ):
+
+        return self._tools.get(name)
+
+    def all(self):
+
+        return list(
+
+            self._tools.values()
 
         )
 
-    def list(self):
+    def categories(self):
 
         return sorted(
 
-            self._tools.keys()
+            {
+
+                tool.category
+
+                for tool in self._tools.values()
+
+            }
 
         )

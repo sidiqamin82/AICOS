@@ -24,9 +24,9 @@ print(
 
     runtime.tools.execute(
 
-        "filesystem",
+        "list_files",
 
-        action="list"
+        folder=".",
 
     )
 

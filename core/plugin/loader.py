@@ -148,8 +148,20 @@ class PluginLoader:
             return
 
         if hasattr(self.runtime, 'tools') and self.runtime.tools is not None:
-            self.runtime.tools.register(instance)
-            print(f"  -> Tool '{instance.name}' registered")
+            tool_name = getattr(instance, 'name', None) or manifest.name
+            tool_description = getattr(instance, 'description', "")
+            tool_category = "plugin"
+            tool_handler = getattr(instance, 'execute', None)
+            if tool_handler is None:
+                print(f"  [WARN] Tool '{tool_name}' has no execute method")
+                return
+            self.runtime.tools.register(
+                name=tool_name,
+                description=tool_description,
+                category=tool_category,
+                handler=tool_handler,
+            )
+            print(f"  -> Tool '{tool_name}' registered")
 
     def _register_event_plugin(self, manifest: PluginManifest, instance):
         """Register an event plugin — subscribes to EventBus."""

@@ -113,7 +113,7 @@ def test_plugin_loader_tool():
     loader.load_plugins("plugins/")
 
     tools = runtime.tools.list()
-    tool_names = [t.lower() for t in tools]
+    tool_names = [t.name.lower() for t in tools]
     print(f"  Registered tools: {tool_names}")
 
     assert any("weather" in t for t in tool_names), \

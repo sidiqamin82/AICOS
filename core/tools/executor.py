@@ -15,22 +15,26 @@ class ToolExecutor:
 
         name,
 
-        **kwargs
+        **kwargs,
 
     ):
 
         tool = self.registry.get(name)
 
+        if tool is None:
+
+            raise ValueError(f"Unknown tool: {name}")
+
         arguments = self.validator.validate(
 
             tool,
 
-            kwargs
+            kwargs,
 
         )
 
-        return tool.execute(
+        return tool.handler(
 
-            **arguments
+            **arguments,
 
         )

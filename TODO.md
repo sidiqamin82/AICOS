@@ -1,25 +1,25 @@
-# Fix Plan — Bugs #1, #2, #3, #4
+# Test Fix Plan - Results
 
-## Bug #1 — Infinite Tool Loop (DONE)
+## Issues Found & Fixed
 
-- [x] `core/ai/engine.py`: Replaced `while True` with `for _ in range(MAX_TOOL_ROUND=8)`, added `raise RuntimeError` after loop
+### 1. `core/ai/engine.py` - `_tool_schema()` method ✅ FIXED
 
-## Bug #2 — Timeout (DONE)
+- **Root Cause**: `self.tools.list()` returns `ToolInfo` objects, but code was passing them as `name` to `self.tools.get(name)` which expects a string.
+- **Fix**: Changed `for name in self.tools.list(): tool = self.tools.get(name)` to `for tool in self.tools.list():` directly.
 
-- [x] `core/ai/providers/ollama.py`: Changed timeout default from 300 → 60
+### 2. `core/runtime/runtime.py` - Missing "time" tool registration ✅ FIXED
 
-## Bug #3 — Bounded retry loops (DONE)
+- **Root Cause**: `Runtime.__init__()` never registered a "time" tool.
+- **Fix**: Imported `TimeTool` from `core.tools.builtin.time`, created `self.time_tool = TimeTool()` instance, and registered it with name="time".
 
-- [x] `core/planner/executor.py` `_execute_task()`: Replaced `while True:` with `for attempt in range(max_retry_iterations + 1):`
-- [x] `core/planner/executor.py` `execute()`: Replaced `while True:` with `while len(finished) < len(tasks):`
+### 3. `core/plugin/loader.py` - `_register_tool()` method ✅ FIXED
 
-## Bug #4 — Reflection recursion guard (DONE)
+- **Root Cause**: `self.runtime.tools.register(instance)` passed a single object, but `ToolManager.register()` expects `(name, description, category, handler)`.
+- **Fix**: Extracted `name`, `description`, `category`, and `handler` from the instance before calling register().
 
-- [x] `core/planner/task.py`: Added `self.reviewed = False` field
-- [x] `core/planner/executor.py` `_execute_task()`: Added `if task.reviewed: break` guard before reflection, sets `task.reviewed = True`
+## Steps
 
-## Test
-
-- [ ] Run `python -m tests.test_h10e_executor`
-- [ ] Run `python -m tests.test_h10f_pipeline`
-- [ ] Run `python -m tests.test_h11c_memory_runtime`
+- [x] Step 1: Fix `core/ai/engine.py` `_tool_schema()`
+- [x] Step 2: Fix `core/runtime/runtime.py` to register "time" tool
+- [x] Step 3: Fix `core/plugin/loader.py` `_register_tool()`
+- [ ] Step 4: Run tests to verify all fixes (in progress)

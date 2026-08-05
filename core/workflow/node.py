@@ -1,24 +1,59 @@
+from dataclasses import dataclass, field
+
+
+@dataclass
 class WorkflowNode:
+    """
+    Represents a single node inside a workflow graph.
+    """
 
-    def __init__(
+    id: str
+    name: str = ""
+    agent: str | None = None
+    depends: list[str] = field(default_factory=list)
+    next: list[str] = field(default_factory=list)
+    metadata: dict = field(default_factory=dict)
+    status: str = "pending"
+    result = None
+    condition = None
+    loop = None
 
-        self,
+    def complete(self, result=None):
 
-        agent,
+        self.result = result
 
-        action="execute"
+        self.status = "completed"
 
-    ):
+    def reset(self):
 
-        self.agent = agent
+        self.result = None
 
-        self.action = action
+        self.status = "pending"
 
-        self.dependencies = []
+    @property
+    def completed(self):
 
-    def depends_on(self, agent):
+        return self.status == "completed"
 
-        self.dependencies.append(agent)
+    def when(self, func):
+
+        from core.workflow.condition import Condition
+
+        self.condition = Condition(func)
 
         return self
-    
+
+    def repeat(self, func):
+
+        from core.workflow.loop import Loop
+
+        self.loop = Loop(func)
+
+        return self
+
+    # Backward-compatible alias used by WorkflowGenerator
+    def depends_on(self, agent):
+
+        self.depends.append(agent)
+
+        return self

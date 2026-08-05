@@ -30,6 +30,18 @@ from core.collaboration.consensus import Consensus
 
 from core.collaboration.swarm import SwarmExecutor
 
+from core.tools import FilesystemTool
+
+from core.tools import TerminalTool
+
+from core.tools import HTTPTool
+
+from core.tools import GitTool
+
+from core.tools.builtin.time import TimeTool
+from core.tools.builtin.python import PythonTool
+
+
 class Runtime:
 
     def __init__(self):
@@ -46,15 +58,26 @@ class Runtime:
 
         )
 
-        self.tools = ToolManager()
-
         self.broadcast = BroadcastBus()
-            
+
         self.request = RequestBus()
 
         self.consensus = Consensus()
 
         self.swarm = SwarmExecutor()
+
+        self.tools = ToolManager()
+
+        self.filesystem = FilesystemTool()
+
+        self.terminal = TerminalTool()
+
+        self.http = HTTPTool()
+
+        self.git = GitTool()
+
+        self.time_tool = TimeTool()
+        self.python_tool = PythonTool()
 
         self.ai = AIEngine(
 
@@ -62,7 +85,7 @@ class Runtime:
 
             tools=self.tools,
 
-            memory=self.memory
+            memory=self.memory,
 
         )
 
@@ -80,7 +103,7 @@ class Runtime:
 
             self.agents,
 
-            broker=self.broker
+            broker=self.broker,
 
         )
 
@@ -89,6 +112,162 @@ class Runtime:
         self.planner = PlannerExecutor(
 
             self
+
+        )
+
+        self.tools.register(
+
+            name="read_file",
+
+            description="Read file",
+
+            category="filesystem",
+
+            handler=self.filesystem.read,
+
+        )
+
+        self.tools.register(
+
+            name="write_file",
+
+            description="Write file",
+
+            category="filesystem",
+
+            handler=self.filesystem.write,
+
+        )
+
+        self.tools.register(
+
+            name="append_file",
+
+            description="Append file",
+
+            category="filesystem",
+
+            handler=self.filesystem.append,
+
+        )
+
+        self.tools.register(
+
+            name="list_files",
+
+            description="List files",
+
+            category="filesystem",
+
+            handler=self.filesystem.list,
+
+        )
+
+        self.tools.register(
+
+            name="delete_file",
+
+            description="Delete file",
+
+            category="filesystem",
+
+            handler=self.filesystem.delete,
+
+        )
+
+        self.tools.register(
+
+            name="terminal",
+
+            description="Execute terminal command",
+
+            category="terminal",
+
+            handler=self.terminal.run,
+
+        )
+
+        self.tools.register(
+
+            name="http_get",
+
+            description="HTTP GET",
+
+            category="network",
+
+            handler=self.http.get,
+
+        )
+
+        self.tools.register(
+
+            name="http_post",
+
+            description="HTTP POST",
+
+            category="network",
+
+            handler=self.http.post,
+
+        )
+
+        self.tools.register(
+
+            name="git_status",
+
+            description="Git status",
+
+            category="git",
+
+            handler=self.git.status,
+
+        )
+
+        self.tools.register(
+
+            name="git_branch",
+
+            description="Git branch",
+
+            category="git",
+
+            handler=self.git.branch,
+
+        )
+
+        self.tools.register(
+
+            name="git_log",
+
+            description="Git log",
+
+            category="git",
+
+            handler=self.git.log,
+
+        )
+
+        self.tools.register(
+
+            name="time",
+
+            description="Return current local datetime",
+
+            category="utility",
+
+            handler=self.time_tool.execute,
+
+        )
+
+        self.tools.register(
+
+            name="python",
+
+            description="Execute Python code",
+
+            category="utility",
+
+            handler=self.python_tool.execute,
 
         )
 
@@ -102,7 +281,7 @@ class Runtime:
 
             registry=self.agents,
 
-            broker=self.broker
+            broker=self.broker,
 
         )
 
@@ -112,7 +291,7 @@ class Runtime:
 
         prompt,
 
-        schema=None
+        schema=None,
 
     ):
 
@@ -120,7 +299,7 @@ class Runtime:
 
             prompt,
 
-            schema=schema
+            schema=schema,
 
         )
 
@@ -130,7 +309,7 @@ class Runtime:
 
         name,
 
-        **kwargs
+        **kwargs,
 
     ):
 
@@ -138,6 +317,6 @@ class Runtime:
 
             name,
 
-            **kwargs
+            **kwargs,
 
         )

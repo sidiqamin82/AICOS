@@ -36,8 +36,7 @@ class AIEngine:
             return []
 
         payload = []
-        for name in self.tools.list():
-            tool = self.tools.get(name)
+        for tool in self.tools.list():
             payload.append(
                 {
                     "type": "function",
